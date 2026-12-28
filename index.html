@@ -190,4 +190,236 @@
         <svg viewBox="0 0 120 120" class="w-36 h-36 drop-shadow-md">
           <ellipse cx="72" cy="60" rx="22" ry="42" fill="#0f172a"/>
           <rect x="44" y="26" width="28" height="68" fill="${hex}" opacity="0.92"/>
-          <ellipse cx="44" cy="60" rx="22" ry
+          <ellipse cx="44" cy="60" rx="22" ry="42" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+          <ellipse cx="44" cy="60" rx="8" ry="15" fill="#f8fafc"/>
+          <circle cx="44" cy="36" r="4" fill="#e2e8f0"/>
+          <circle cx="44" cy="84" r="4" fill="#e2e8f0"/>
+          <circle cx="30" cy="60" r="3.5" fill="#e2e8f0"/>
+          <circle cx="58" cy="60" r="3.5" fill="#e2e8f0"/>
+        </svg>
+      `;
+    }
+
+    function changeStock(id, delta) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      p.stock = Math.max(0, p.stock + delta);
+      saveProducts();
+      render();
+    }
+
+    function changePrice(id, val) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      p.price = Math.max(0, Number(val) || 0);
+      saveProducts();
+      render();
+    }
+
+    function addToCart(id) {
+      const p = products.find(x => x.id === id);
+      if (!p || p.stock <= 0) return;
+      cart[id] = (cart[id] || 0) + 1;
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const count = Object.values(cart).reduce((a, b) => a + b, 0);
+      document.getElementById("cartCount").textContent = count;
+    }
+
+    function renderFilters() {
+      document.getElementById("lineFilters").innerHTML = LINES.map(l => `
+        <button onclick="selectedLine='${l}'; render();"
+          class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
+            selectedLine === l
+              ? 'bg-cyan-600 text-white border-cyan-600'
+              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+          }">${l}</button>
+      `).join("");
+
+      document.getElementById("brandFilters").innerHTML = BRANDS.map(b => `
+        <button onclick="selectedBrand='${b}'; render();"
+          class="px-3 py-1 rounded-full text-xs font-semibold transition border ${
+            selectedBrand === b
+              ? 'bg-slate-900 text-white border-slate-900'
+              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+          }">${b}</button>
+      `).join("");
+    }
+
+    function render() {
+      renderFilters();
+
+      const totalRolls = products.reduce((sum, p) => sum + p.stock, 0);
+      document.getElementById("totalRollsBadge").innerHTML = `<span>🧊</span> <span>${totalRolls} rollos disponibles</span>`;
+
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const onlyStock = document.getElementById("onlyInStock").checked;
+
+      const filtered = products.filter(p => {
+        const matchQ = `${p.brand} ${p.name} ${p.line}`.toLowerCase().includes(query);
+        const matchL = selectedLine === "Todo" || p.line === selectedLine;
+        const matchB = selectedBrand === "Todo" || p.brand === selectedBrand;
+        const matchS = !onlyStock || p.stock > 0;
+        return matchQ && matchL && matchB && matchS;
+      });
+
+      document.getElementById("itemsCount").textContent = `${filtered.length} ítems`;
+
+      document.getElementById("catalogGrid").innerHTML = filtered.map(p => {
+        const stockBadge = p.stock === 0
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-600 border border-rose-200">Sin stock</span>`
+          : p.stock === 1
+            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">● Última unidad</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">● En stock (${p.stock} unid.)</span>`;
+
+        const imgPath = `img/${p.id}.jpeg`;
+
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+            <!-- Zona imagen -->
+            <div class="relative h-48 bg-slate-50 flex items-center justify-center p-3 border-b border-slate-100">
+              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-slate-800 border border-slate-200 shadow-xs">
+                ${p.brand}
+              </span>
+              <span class="absolute top-3 right-3 w-4 h-4 rounded-full border border-black/10 shadow-xs" style="background:${p.color}"></span>
+
+              <img
+                src="${imgPath}"
+                alt="${p.brand} ${p.name}"
+                class="max-h-40 w-auto object-contain rounded-lg"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              />
+              <div class="hidden items-center justify-center w-full h-full">
+                ${spoolSVG(p.color)}
+              </div>
+            </div>
+
+            <!-- Info -->
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100">${p.line}</span>
+                  ${stockBadge}
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900 leading-snug">${p.name}</h3>
+                <p class="text-xs text-slate-500">Bobina 1 kg · 1.75 mm</p>
+              </div>
+
+              <!-- Precios -->
+              <div class="space-y-1 pt-2 border-t border-slate-100">
+                <div class="flex items-baseline justify-between">
+                  <span class="text-xs text-slate-500">Efectivo / Transf.</span>
+                  <span class="text-xl font-extrabold text-slate-900">${formatARS(p.price)}</span>
+                </div>
+                <div class="flex items-baseline justify-between text-xs text-slate-500">
+                  <span>Tarjeta / Link (+12%)</span>
+                  <span class="font-semibold">${formatARS(calcCard(p.price))}</span>
+                </div>
+              </div>
+
+              <!-- Controles -->
+              ${adminMode ? `
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                  <div class="flex items-center gap-1">
+                    <button onclick="changeStock('${p.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-800">-</button>
+                    <span class="w-7 text-center text-sm font-bold">${p.stock}</span>
+                    <button onclick="changeStock('${p.id}', 1)" class="w-8 h-8 rounded-lg bg-amber-500 hover:bg-amber-600 font-bold text-white">+</button>
+                  </div>
+                  <input
+                    type="number"
+                    value="${p.price}"
+                    onchange="changePrice('${p.id}', this.value)"
+                    class="w-24 px-2 py-1 text-xs border border-slate-300 rounded-lg text-right font-semibold"
+                  />
+                </div>
+              ` : `
+                <button
+                  onclick="addToCart('${p.id}')"
+                  ${p.stock === 0 ? 'disabled' : ''}
+                  class="w-full py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                    p.stock === 0
+                      ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                      : 'bg-slate-900 hover:bg-slate-800 text-white'
+                  }"
+                >
+                  ⊕ Agregar al pedido
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Eventos UI
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("onlyInStock").addEventListener("change", render);
+
+    document.getElementById("adminBtn").addEventListener("click", () => {
+      adminMode = true;
+      document.getElementById("adminBanner").classList.remove("hidden");
+      render();
+    });
+
+    document.getElementById("clientViewBtn").addEventListener("click", () => {
+      adminMode = false;
+      document.getElementById("adminBanner").classList.add("hidden");
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      products = INITIAL_PRODUCTS.map(p => ({ ...p }));
+      render();
+    });
+
+    // Modal Carrito
+    document.getElementById("cartBtn").addEventListener("click", () => {
+      const container = document.getElementById("cartItems");
+      const entries = Object.entries(cart).filter(([_, qty]) => qty > 0);
+      if (entries.length === 0) {
+        container.innerHTML = `<p class="text-slate-400 text-center py-4">Todavía no agregaste productos.</p>`;
+        document.getElementById("cartTotalCash").textContent = "$0";
+        document.getElementById("cartTotalCard").textContent = "$0";
+      } else {
+        let total = 0;
+        container.innerHTML = entries.map(([id, qty]) => {
+          const p = products.find(x => x.id === id);
+          total += p.price * qty;
+          return `
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+              <div>
+                <p class="font-bold text-slate-800">${p.brand} - ${p.name}</p>
+                <p class="text-xs text-slate-500">${qty} x ${formatARS(p.price)}</p>
+              </div>
+              <span class="font-bold text-slate-900">${formatARS(p.price * qty)}</span>
+            </div>
+          `;
+        }).join("");
+        document.getElementById("cartTotalCash").textContent = formatARS(total);
+        document.getElementById("cartTotalCard").textContent = formatARS(calcCard(total));
+      }
+      document.getElementById("cartModal").classList.remove("hidden");
+    });
+
+    document.getElementById("closeCartBtn").addEventListener("click", () => {
+      document.getElementById("cartModal").classList.add("hidden");
+    });
+
+    document.getElementById("sendWhatsappBtn").addEventListener("click", () => {
+      const entries = Object.entries(cart).filter(([_, qty]) => qty > 0);
+      if (!entries.length) return;
+      let msg = "Hola IMPRESS3D! Quiero hacer este pedido:%0A";
+      entries.forEach(([id, qty]) => {
+        const p = products.find(x => x.id === id);
+        msg += `- ${qty}x ${p.brand} ${p.name} (${formatARS(p.price * qty)})%0A`;
+      });
+      window.open(`https://wa.me/?text=${msg}`, "_blank");
+    });
+
+    render();
+  </script>
+</body>
+</html>
