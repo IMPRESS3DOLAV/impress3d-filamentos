@@ -79,7 +79,8 @@
           </div>
 
           <!-- Switch Vista Cliente / Modo Admin -->
-          <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 w-full sm:w-auto">
+          <!-- Switch Vista Cliente / Modo Admin (oculto para clientes) -->
+          <div id="modeSwitchContainer" class="hidden inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 w-full sm:w-auto">
             <button
               id="btnModeClient"
               onclick="setMode('client')"
@@ -1085,10 +1086,13 @@
       }, 2200);
     }
 
-    // Arranque
+// Arranque
     loadInventory();
     updateCartUI();
+
+    // Si entrás con ?admin=1 al final de la URL, muestra el switch de Admin
+    if (new URLSearchParams(window.location.search).get('admin') === '1') {
+      document.getElementById('modeSwitchContainer')?.classList.remove('hidden');
+    }
+
     renderCatalog();
-  </script>
-</body>
-</html>
