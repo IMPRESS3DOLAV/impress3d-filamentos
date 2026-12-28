@@ -104,7 +104,7 @@
 
       grid.innerHTML = filtered.map(item => {
         // Busca los archivos .jpeg directamente al lado de index.html
-        const imgSrc = `${item.id}.jpeg`;
+        const imgSrc = `img/${item.id}.jpeg`;
         const inStock = item.stock > 0;
 
         return `
