@@ -3,175 +3,191 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IMPRESS3D - Catálogo de Filamentos</title>
+  <title>IMPRESS3D - Catálogo y Stock de Filamentos</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+<body class="bg-slate-50 text-slate-900 min-h-screen font-sans">
 
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="text-2xl font-extrabold tracking-tight text-white">
-          IMPRESS<span class="text-cyan-400">3D</span>
-        </h1>
-        <p class="text-xs text-slate-400">Catálogo y control de stock de filamentos</p>
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo y título -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-extrabold tracking-tight text-slate-900">IMPRESS3D</h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200">
+              Olavarría, BA
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">Catálogo y Stock de Filamentos 1 kg</p>
+        </div>
       </div>
 
-      <div class="flex items-center gap-3">
-        <input
-          id="searchInput"
-          type="text"
-          placeholder="Buscar marca o color..."
-          class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
-        />
-        <button
-          id="toggleAdminBtn"
-          class="px-3 py-2 rounded-lg text-sm font-medium border border-slate-700 bg-slate-900 hover:bg-slate-800 transition"
-        >
-          Modo Admin: OFF
+      <!-- Controles derecha -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="totalRollsBadge" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5 border border-slate-200">
+          <span>🧊</span> <span>0 rollos disponibles</span>
+        </div>
+
+        <button id="clientViewBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+          🏪 Vista del cliente
+        </button>
+
+        <button id="adminBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-white hover:bg-amber-600 transition shadow-sm">
+          ⇄ Modo Admin / Stock
+        </button>
+
+        <button id="cartBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">
+          💬 Orden ( <span id="cartCount">0</span> )
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner Modo Admin -->
+    <div id="adminBanner" class="hidden bg-amber-50 border-t border-amber-200">
+      <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+        <div class="flex items-center gap-2">
+          <span>🔧</span>
+          <p><strong>Modo Administración activo:</strong> Podés sumar/descontar rollos o editar precios en efectivo. Todo se guarda automáticamente en este navegador.</p>
+        </div>
+        <button id="resetBtn" class="px-3 py-1 rounded-md border border-amber-300 bg-white text-amber-800 font-semibold hover:bg-amber-100 transition">
+          ↻ Restaurar valores iniciales
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main -->
-  <main class="max-w-6xl mx-auto px-4 py-8">
-    <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-5">
+
+    <!-- Filtros -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Buscador -->
+        <div class="relative flex-1 min-w-[240px] max-w-md">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Buscar por color, marca o línea (ej: Rojo, Silk, Filar)..."
+            class="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-cyan-500"
+          />
+        </div>
+
+        <!-- Filtros de línea -->
+        <div id="lineFilters" class="flex flex-wrap items-center gap-1.5"></div>
+
+        <!-- Solo con existencias -->
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+          <input id="onlyInStock" type="checkbox" class="rounded border-slate-300 text-cyan-600 focus:ring-cyan-500" />
+          Solo con existencias
+          <span id="itemsCount" class="text-slate-400 font-normal">0 ítems</span>
+        </label>
+      </div>
+
+      <!-- Filtros de marca -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Marca:</span>
+        <div id="brandFilters" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- Grilla de productos -->
+    <section id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></section>
   </main>
 
+  <!-- Modal Carrito / Orden -->
+  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">Tu Orden</h2>
+        <button id="closeCartBtn" class="text-slate-400 hover:text-slate-700 font-bold text-xl">&times;</button>
+      </div>
+      <div id="cartItems" class="max-h-64 overflow-y-auto space-y-2 text-sm"></div>
+      <div class="border-t border-slate-100 pt-3 space-y-1 text-sm">
+        <div class="flex justify-between font-bold text-slate-900 text-base">
+          <span>Total Efectivo / Transf.:</span>
+          <span id="cartTotalCash">$0</span>
+        </div>
+        <div class="flex justify-between text-slate-500 text-xs">
+          <span>Con Tarjeta / Link (+12%):</span>
+          <span id="cartTotalCard">$0</span>
+        </div>
+      </div>
+      <button id="sendWhatsappBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+        Enviar pedido por WhatsApp
+      </button>
+    </div>
+  </div>
+
   <script>
-    // Lista base de productos (con los precios que ya manejás)
+    // Catálogo inicial (agregá o editá los colores que te falten acá)
     const INITIAL_PRODUCTS = [
-      { id: "plastar-rosa-chicle", brand: "Plast.ar",  name: "Rosa Chicle", price: 23000, stock: 1 },
-      { id: "plastar-rojo",        brand: "Plast.ar",  name: "Rojo",        price: 23000, stock: 1 },
-      { id: "plastar-plata",       brand: "Plast.ar",  name: "Plata",       price: 23000, stock: 1 },
-      { id: "plastar-negro",       brand: "Plast.ar",  name: "Negro",       price: 23000, stock: 1 },
-      { id: "filar-blanco",        brand: "Filar",     name: "Blanco",      price: 23000, stock: 0 },
-      { id: "printalot-negro",     brand: "Printalot", name: "Negro",       price: 24000, stock: 0 },
-      { id: "3n3-negro",           brand: "3n3",       name: "Negro",       price: 25000, stock: 0 },
-      { id: "3n3-silk-oro",        brand: "3n3 Silk",  name: "Oro",         price: 25500, stock: 0 },
-      { id: "gst-black",           brand: "GST",       name: "Black",       price: 23000, stock: 0 },
-      { id: "gst-silk",            brand: "GST Silk",  name: "Silk",        price: 24000, stock: 0 },
-      { id: "gst-silk-cosmos",     brand: "GST Silk",  name: "Cosmos",      price: 26000, stock: 0 },
-      { id: "freemover-negro",     brand: "Freemover", name: "Negro",       price: 25000, stock: 0 }
+      { id: "plastar-rosa-chicle", brand: "Plast.ar",  line: "PLA",      name: "Rosa Chicle", color: "#ec6fa9", price: 23000, stock: 1 },
+      { id: "plastar-rojo",        brand: "Plast.ar",  line: "PLA",      name: "Rojo",        color: "#dc2626", price: 23000, stock: 4 },
+      { id: "plastar-plata",       brand: "Plast.ar",  line: "PLA Silk / HS", name: "Plata",  color: "#cbd5e1", price: 23000, stock: 2 },
+      { id: "plastar-negro",       brand: "Plast.ar",  line: "PLA",      name: "Negro",       color: "#0f172a", price: 23000, stock: 3 },
+      { id: "filar-celeste",       brand: "Filar",     line: "PLA",      name: "Celeste",     color: "#38bdf8", price: 23000, stock: 2 },
+      { id: "filar-azul",          brand: "Filar",     line: "PLA",      name: "Azul",        color: "#2563eb", price: 23000, stock: 2 },
+      { id: "filar-violeta",       brand: "Filar",     line: "PLA",      name: "Violeta",     color: "#7c3aed", price: 23000, stock: 2 },
+      { id: "filar-naranja",       brand: "Filar",     line: "PLA",      name: "Naranja",     color: "#f97316", price: 23000, stock: 2 },
+      { id: "printalot-negro",     brand: "Printalot", line: "PLA",      name: "Negro",       color: "#1e293b", price: 24000, stock: 2 },
+      { id: "3n3-negro",           brand: "3n3",       line: "PLA",      name: "Negro",       color: "#0f172a", price: 25000, stock: 2 },
+      { id: "3n3-silk-oro",        brand: "3n3",       line: "PLA Silk / HS", name: "Silk Oro", color: "#eab308", price: 25500, stock: 1 },
+      { id: "gst-black",           brand: "GST",       line: "PLA",      name: "Black",       color: "#111827", price: 23000, stock: 3 },
+      { id: "gst-silk",            brand: "GST",       line: "PLA Silk / HS", name: "Silk",   color: "#94a3b8", price: 24000, stock: 2 },
+      { id: "gst-silk-cosmos",     brand: "GST",       line: "PLA Silk / HS", name: "Silk Cosmos", color: "#4f46e5", price: 26000, stock: 1 },
+      { id: "freemover-negro",     brand: "Freemover", line: "PLA",      name: "Negro",       color: "#18181b", price: 25000, stock: 2 }
     ];
 
-    // v2 ignora los datos rotos guardados previamente en el navegador
-    const STORAGE_KEY = "impress3d_catalog_v2";
+    const LINES = ["Todo", "PLA", "PLA Mate", "PLA Silk / HS"];
+    const BRANDS = ["Todo", "Plast.ar", "Filar", "Printalot", "3n3", "GST", "Freemover"];
+    const STORAGE_KEY = "impress3d_catalog_v3";
+
+    let products = loadProducts();
+    let cart = {};
     let adminMode = false;
+    let selectedLine = "Todo";
+    let selectedBrand = "Todo";
 
     function loadProducts() {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) return [...INITIAL_PRODUCTS];
+      if (!saved) return INITIAL_PRODUCTS.map(p => ({ ...p }));
       try {
         const parsed = JSON.parse(saved);
-        const savedMap = new Map(parsed.map(p => [p.id, p]));
+        const map = new Map(parsed.map(p => [p.id, p]));
         return INITIAL_PRODUCTS.map(p => {
-          const old = savedMap.get(p.id);
-          return old ? { ...p, stock: Number(old.stock) || 0 } : p;
+          const old = map.get(p.id);
+          return old ? { ...p, stock: Number(old.stock) || 0, price: Number(old.price) || p.price } : { ...p };
         });
       } catch {
-        return [...INITIAL_PRODUCTS];
+        return INITIAL_PRODUCTS.map(p => ({ ...p }));
       }
     }
-
-    let products = loadProducts();
 
     function saveProducts() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
     }
 
-    function changeStock(id, delta) {
-      const item = products.find(p => p.id === id);
-      if (!item) return;
-      item.stock = Math.max(0, (Number(item.stock) || 0) + delta);
-      saveProducts();
-      render();
+    function formatARS(val) {
+      return "$" + Number(val).toLocaleString("es-AR");
     }
 
-    function formatPrice(num) {
-      return "$" + Number(num).toLocaleString("es-AR");
+    function calcCard(price) {
+      return Math.round((Number(price) * 1.12) / 100) * 100;
     }
 
-    function render() {
-      const grid = document.getElementById("catalogGrid");
-      const query = document.getElementById("searchInput").value.trim().toLowerCase();
-
-      const filtered = products.filter(p =>
-        `${p.brand} ${p.name} ${p.id}`.toLowerCase().includes(query)
-      );
-
-      grid.innerHTML = filtered.map(item => {
-        // Busca los archivos .jpeg directamente al lado de index.html
-        const imgSrc = `img/${item.id}.jpeg`;
-        const inStock = item.stock > 0;
-
-        return `
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
-            <div class="relative aspect-square bg-slate-800 flex items-center justify-center overflow-hidden">
-              <img
-                src="${imgSrc}"
-                alt="${item.brand} ${item.name}"
-                class="w-full h-full object-cover"
-                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-              />
-              <div class="hidden absolute inset-0 flex-col items-center justify-center text-slate-500 text-xs p-4 text-center">
-                <span>Falta foto:</span>
-                <code class="mt-1 text-cyan-400">${imgSrc}</code>
-              </div>
-
-              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                inStock
-                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                  : "bg-rose-500/20 text-rose-300 border border-rose-500/30"
-              }">
-                ${inStock ? `Stock: ${item.stock}` : "Sin stock"}
-              </span>
-            </div>
-
-            <div class="p-4 flex flex-col flex-1 justify-between gap-3">
-              <div>
-                <p class="text-xs uppercase tracking-wider text-cyan-400 font-semibold">${item.brand}</p>
-                <h2 class="text-lg font-bold text-white leading-tight">${item.name}</h2>
-              </div>
-
-              <div class="flex items-center justify-between pt-2 border-t border-slate-800">
-                <span class="text-xl font-extrabold text-white">${formatPrice(item.price)}</span>
-
-                ${adminMode ? `
-                  <div class="flex items-center gap-2">
-                    <button
-                      onclick="changeStock('${item.id}', -1)"
-                      class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold"
-                    >-</button>
-                    <span class="w-6 text-center text-sm font-semibold">${item.stock}</span>
-                    <button
-                      onclick="changeStock('${item.id}', 1)"
-                      class="w-8 h-8 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold"
-                    >+</button>
-                  </div>
-                ` : ""}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    document.getElementById("searchInput").addEventListener("input", render);
-
-    document.getElementById("toggleAdminBtn").addEventListener("click", () => {
-      adminMode = !adminMode;
-      const btn = document.getElementById("toggleAdminBtn");
-      btn.textContent = `Modo Admin: ${adminMode ? "ON" : "OFF"}`;
-      btn.className = adminMode
-        ? "px-3 py-2 rounded-lg text-sm font-medium border border-cyan-400 bg-cyan-500/20 text-cyan-300 transition"
-        : "px-3 py-2 rounded-lg text-sm font-medium border border-slate-700 bg-slate-900 hover:bg-slate-800 transition";
-      render();
-    });
-
-    render();
-  </script>
-</body>
-</html>
+    function spoolSVG(hex) {
+      return `
+        <svg viewBox="0 0 120 120" class="w-36 h-36 drop-shadow-md">
+          <ellipse cx="72" cy="60" rx="22" ry="42" fill="#0f172a"/>
+          <rect x="44" y="26" width="28" height="68" fill="${hex}" opacity="0.92"/>
+          <ellipse cx="44" cy="60" rx="22" ry
