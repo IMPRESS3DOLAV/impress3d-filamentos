@@ -580,8 +580,7 @@
 
       // Actualizar contador total de rollos arriba
       const totalRolls = filaments.reduce((acc, f) => acc + f.stock, 0);
-      document.getElementById('totalRollsBadge').textContent = `${totalRolls} rollos disponibles`;
-
+    
       const filtered = filaments.filter(item => {
         const matchesBrand = selectedBrand === 'Todas' || item.brand === selectedBrand;
         const matchesFinish = selectedFinish === 'Todos' || item.category === selectedFinish;
