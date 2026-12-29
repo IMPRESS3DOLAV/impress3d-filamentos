@@ -169,6 +169,9 @@
           <button onclick="setFinishFilter('PLA Silk / High Speed')" data-finish="PLA Silk / High Speed" class="finish-pill px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">
             PLA Silk / HS
           </button>
+          <button onclick="setFinishFilter('Insumos')" data-finish="Insumos" class="finish-pill px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">
+            Insumos
+          </button>
         </div>
 
         <!-- Toggle solo disponibles -->
@@ -377,7 +380,13 @@
       { id: 'gst-mate-green', brand: 'GST', line: 'PLA Mate Black Edition', category: 'PLA Mate', colorName: 'Green Matte', stock: 4, priceCash: 23000, hex: '#3f6212', hexDark: '#1a2e05', finish: 'matte' },
 
       // Freemover
-      { id: 'freemover-hs-silk-yellow', brand: 'Freemover', line: 'PLA+ High Speed Silk', category: 'PLA Silk / High Speed', colorName: 'Yellow', stock: 1, priceCash: 25500, hex: '#fde047', hexDark: '#eab308', finish: 'silk' }
+      { id: 'freemover-hs-silk-yellow', brand: 'Freemover', line: 'PLA+ High Speed Silk', category: 'PLA Silk / High Speed', colorName: 'Yellow', stock: 1, priceCash: 25500, hex: '#fde047', hexDark: '#eab308', finish: 'silk' },
+
+      // Insumos y Accesorios
+      { id: 'insumo-argollas-cadenita-x50', brand: 'IMPRESS3D', line: 'Insumos', category: 'Insumos', colorName: 'Argollas reforzadas con cadenita x50 u.', subtitle: 'Pack x 50 unidades · Herrajes', stock: 5, priceCash: 7500, hex: '#94a3b8', hexDark: '#475569', finish: 'standard', isAccessory: true },
+      { id: 'insumo-vaso-chop-aluminio-500ml', brand: 'IMPRESS3D', line: 'Insumos', category: 'Insumos', colorName: 'Vaso aluminio chop 500 ml', subtitle: 'Inserto de aluminio · 500 ml', stock: 5, priceCash: 4800, hex: '#cbd5e1', hexDark: '#64748b', finish: 'silk', isAccessory: true },
+      { id: 'insumo-vaso-chop-aluminio-1l', brand: 'IMPRESS3D', line: 'Insumos', category: 'Insumos', colorName: 'Vaso aluminio chop 1 L', subtitle: 'Inserto de aluminio · 1000 ml', stock: 5, priceCash: 5800, hex: '#cbd5e1', hexDark: '#64748b', finish: 'silk', isAccessory: true },
+      { id: 'insumo-cianocrilato-20g', brand: 'IMPRESS3D', line: 'Insumos', category: 'Insumos', colorName: 'Cianocrilato 20 g', subtitle: 'Adhesivo instantáneo · 20 gramos', stock: 5, priceCash: 8000, hex: '#06b6d4', hexDark: '#0e7490', finish: 'standard', isAccessory: true }
     ];
 
     const STORAGE_KEY = 'impress3d_catalog_v1';
