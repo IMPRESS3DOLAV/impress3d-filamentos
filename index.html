@@ -526,4 +526,200 @@
       selectedFinish = finish;
       document.querySelectorAll('.finish-pill').forEach(btn => {
         btn.className = btn.dataset.finish === finish
-          ? 'finish-pill px-3 py-2 rounded-xl text-xs font-semibold bg-cyan-
+          ? 'finish-pill px-3 py-2 rounded-xl text-xs font-semibold bg-cyan-600 text-white shadow-sm transition cursor-pointer'
+          : 'finish-pill px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition cursor-pointer';
+      });
+      renderCatalog();
+    }
+
+    function resetAllFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('onlyInStockCheck').checked = false;
+      setBrandFilter('Todas');
+      setFinishFilter('Todos');
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const btnClient = document.getElementById('btnModeClient');
+      const btnAdmin = document.getElementById('btnModeAdmin');
+      const banner = document.getElementById('adminBanner');
+      if (mode === 'client') {
+        btnClient.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-cyan-700 shadow-sm cursor-pointer';
+        btnAdmin.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer';
+        banner.classList.add('hidden');
+      } else {
+        btnAdmin.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-amber-500 text-white shadow-sm cursor-pointer';
+        btnClient.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer';
+        banner.classList.remove('hidden');
+      }
+      renderCatalog();
+    }
+
+    function changeStock(id, delta) {
+      const item = filaments.find(f => f.id === id);
+      if (!item) return;
+      item.stock = Math.max(0, item.stock + delta);
+      if (cart[id] && cart[id] > item.stock) {
+        if (item.stock === 0) delete cart[id];
+        else cart[id] = item.stock;
+        updateCartUI();
+      }
+      saveInventory();
+      renderCatalog();
+      showToast(`Stock de ${item.brand} ${item.colorName}: ${item.stock} unid.`);
+    }
+
+    function updatePrice(id, newVal) {
+      const parsed = parseInt(newVal, 10);
+      if (isNaN(parsed) || parsed < 0) return;
+      const item = filaments.find(f => f.id === id);
+      if (!item) return;
+      item.priceCash = parsed;
+      saveInventory();
+      renderCatalog();
+      updateCartUI();
+      showToast(`Precio actualizado a ${formatARS(parsed)}`);
+    }
+
+    function triggerPhotoUpload(id) {
+      uploadingItemId = id;
+      const input = document.getElementById('photoUploadInput');
+      input.value = '';
+      input.click();
+    }
+
+    function handlePhotoSelected(event) {
+      const file = event.target.files[0];
+      if (!file || !uploadingItemId) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 480 / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const item = filaments.find(f => f.id === uploadingItemId);
+          if (item) {
+            item.customPhoto = canvas.toDataURL('image/jpeg', 0.8);
+            saveInventory();
+            renderCatalog();
+            showToast(`Foto cargada para ${item.brand} ${item.colorName}`);
+          }
+          uploadingItemId = null;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeCustomPhoto(id) {
+      const item = filaments.find(f => f.id === id);
+      if (!item) return;
+      delete item.customPhoto;
+      saveInventory();
+      renderCatalog();
+      showToast('Se restauró la vista de bobina ilustrada');
+    }
+
+    function confirmResetInventory() { document.getElementById('resetModal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+    function executeResetInventory() {
+      filaments = JSON.parse(JSON.stringify(INITIAL_FILAMENTS));
+      cart = {};
+      saveInventory();
+      updateCartUI();
+      renderCatalog();
+      closeResetModal();
+      showToast('Inventario restaurado a los valores originales');
+    }
+
+    function updateCart(id, delta) {
+      const item = filaments.find(f => f.id === id);
+      if (!item) return;
+      const nextQty = (cart[id] || 0) + delta;
+      if (nextQty <= 0) delete cart[id];
+      else if (nextQty <= item.stock) cart[id] = nextQty;
+      updateCartUI();
+      renderCatalog();
+    }
+
+    function clearCart() { cart = {}; updateCartUI(); renderCatalog(); }
+
+    function toggleCartDrawer() {
+      const drawer = document.getElementById('cartDrawer');
+      const overlay = document.getElementById('cartOverlay');
+      const isClosed = drawer.classList.contains('translate-x-full');
+      overlay.classList.toggle('hidden', !isClosed);
+      drawer.classList.toggle('translate-x-full', !isClosed);
+    }
+
+    function updateCartUI() {
+      const entries = Object.entries(cart);
+      const totalUnits = entries.reduce((sum, [, qty]) => sum + qty, 0);
+      const desktopCount = document.getElementById('desktopCartCount');
+      const mobileCount = document.getElementById('mobileCartCount');
+      if (desktopCount) desktopCount.textContent = totalUnits;
+      if (mobileCount) mobileCount.textContent = totalUnits;
+      document.getElementById('cartTotalUnits').textContent = `${totalUnits} ${totalUnits === 1 ? 'unidad' : 'unidades'}`;
+
+      const container = document.getElementById('cartItemsContainer');
+      const sendBtn = document.getElementById('sendWhatsAppBtn');
+      if (entries.length === 0) {
+        container.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400"><i class="ph ph-shopping-bag-open text-4xl mb-2"></i><p class="text-sm font-semibold text-slate-600">Todavía no agregaste productos</p><p class="text-xs mt-1 max-w-xs">Tocá "Agregar al pedido" en los artículos que quieras consultar o reservar.</p></div>`;
+        document.getElementById('cartTotalCash').textContent = '$0';
+        document.getElementById('cartTotalCard').textContent = '$0';
+        sendBtn.disabled = true;
+        return;
+      }
+
+      sendBtn.disabled = false;
+      let totalCash = 0, totalCard = 0;
+      container.innerHTML = entries.map(([id, qty]) => {
+        const item = filaments.find(f => f.id === id);
+        if (!item) return '';
+        totalCash += item.priceCash * qty;
+        totalCard += getCardPrice(item.priceCash) * qty;
+        return `<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><div class="flex items-center gap-2.5 min-w-0"><span class="w-5 h-5 rounded-full border border-slate-300 shrink-0" style="background-color: ${item.hex};"></span><div class="min-w-0"><p class="text-xs font-extrabold text-slate-900 truncate">${item.brand} · ${item.colorName}</p><p class="text-[11px] text-slate-500">${item.line} · ${formatARS(item.priceCash)} c/u</p></div></div><div class="flex items-center gap-1.5 shrink-0"><button onclick="updateCart('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center text-xs font-bold cursor-pointer"><i class="ph-bold ph-minus"></i></button><span class="w-6 text-center text-xs font-extrabold text-slate-900">${qty}</span><button onclick="updateCart('${item.id}', 1)" ${qty >= item.stock ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 flex items-center justify-center text-xs font-bold cursor-pointer"><i class="ph-bold ph-plus"></i></button></div></div>`;
+      }).join('');
+      document.getElementById('cartTotalCash').textContent = formatARS(totalCash);
+      document.getElementById('cartTotalCard').textContent = formatARS(totalCard);
+    }
+
+    function sendOrderWhatsApp() {
+      const entries = Object.entries(cart);
+      if (entries.length === 0) return;
+      const phone = document.getElementById('whatsappPhoneInput').value.replace(/\D/g, '') || '5492284574272';
+      let totalCash = 0;
+      let lines = ['Hola *IMPRESS3D*! 👋 Te paso mi consulta/pedido:', ''];
+      entries.forEach(([id, qty]) => {
+        const item = filaments.find(f => f.id === id);
+        if (!item) return;
+        const sub = item.priceCash * qty;
+        totalCash += sub;
+        lines.push(`• *${qty}x* ${item.brand} ${item.line} - *${item.colorName}* (${formatARS(sub)})`);
+      });
+      lines.push('', `*Total estimado (Efectivo/Transf.): ${formatARS(totalCash)}*`, '¿Me confirmás disponibilidad para retirar/coordinar? ¡Gracias!');
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2 transition-all duration-300';
+      el.innerHTML = `<i class="ph-fill ph-check-circle text-cyan-400 text-base"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; setTimeout(() => el.remove(), 300); }, 2200);
+    }
+
+    loadInventory();
+    updateCartUI();
+    if (new URLSearchParams(window.location.search).get('admin') === '1') {
+      document.getElementById('modeSwitchContainer')?.classList.remove('hidden');
+    }
+    renderCatalog();
+  </script>
+</body>
+</html>
