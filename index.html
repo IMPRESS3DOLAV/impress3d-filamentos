@@ -266,8 +266,8 @@
         <input
           id="whatsappPhoneInput"
           type="tel"
-          value="5492284574272"
-          placeholder="Ej: 5492284574272"
+          value="5492284268413"
+          placeholder="Ej: 5492284268413"
           class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-slate-900"
         />
       </div>
@@ -691,7 +691,7 @@
     function sendOrderWhatsApp() {
       const entries = Object.entries(cart);
       if (entries.length === 0) return;
-      const phone = document.getElementById('whatsappPhoneInput').value.replace(/\D/g, '') || '5492284574272';
+      const phone = document.getElementById('whatsappPhoneInput').value.replace(/\D/g, '') || '5492284268413';
       let totalCash = 0;
       let lines = ['Hola *IMPRESS3D*! 👋 Te paso mi consulta/pedido:', ''];
       entries.forEach(([id, qty]) => {
