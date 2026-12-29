@@ -54,12 +54,12 @@
 
         <!-- Botones derecha -->
         <div class="flex items-center gap-3 shrink-0">
-          <!-- Switch Vista Cliente / Modo Admin (oculto para clientes) -->
+          <!-- Switch Vista Cliente / Modo Admin (oculto para clientes, activar con ?admin=1) -->
           <div id="modeSwitchContainer" class="hidden inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 w-full sm:w-auto">
             <button
               id="btnModeClient"
               onclick="setMode('client')"
-              class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-cyan-700 shadow-sm"
+              class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-cyan-700 shadow-sm cursor-pointer"
             >
               <i class="ph-bold ph-storefront text-base"></i>
               <span>Vista Cliente</span>
@@ -67,14 +67,14 @@
             <button
               id="btnModeAdmin"
               onclick="setMode('admin')"
-              class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900"
+              class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer"
             >
               <i class="ph-bold ph-sliders-horizontal text-base"></i>
               <span>Modo Admin / Stock</span>
             </button>
           </div>
-         
-         <!-- Botón Pedido Desktop (Blanco minimalista con borde) -->
+
+          <!-- Botón carrito móvil (Blanco minimalista con borde) -->
           <button
             id="mobileCartBtn"
             onclick="toggleCartDrawer()"
@@ -83,7 +83,19 @@
             <i class="ph ph-shopping-bag text-base text-slate-700"></i>
             <span id="mobileCartCount" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-slate-900 text-white text-xs font-bold">0</span>
           </button>
-          </div>
+
+          <!-- Botón Pedido Desktop (Blanco minimalista con borde) -->
+          <button
+            id="desktopCartBtn"
+            onclick="toggleCartDrawer()"
+            class="hidden md:inline-flex items-center gap-2.5 pl-4 pr-2.5 py-2 rounded-full bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 text-sm font-semibold shadow-xs active:scale-95 transition cursor-pointer whitespace-nowrap"
+          >
+            <i class="ph ph-shopping-bag text-lg text-slate-700"></i>
+            <span>Mi pedido</span>
+            <span id="desktopCartCount" class="inline-flex items-center justify-center min-w-[24px] h-6 px-2 rounded-full bg-slate-900 text-white text-xs font-bold">0</span>
+          </button>
+        </div>
+
       </div>
     </div>
   </header>
@@ -124,7 +136,7 @@
           <button
             id="clearSearchBtn"
             onclick="clearSearch()"
-            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
             title="Limpiar búsqueda"
           >
             <i class="ph-bold ph-x"></i>
@@ -156,7 +168,7 @@
             <input id="onlyInStockCheck" type="checkbox" onchange="applyFilters()" class="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-500 border-slate-300" />
             <span>Solo con stock</span>
           </label>
-          <span id="resultsCounter" class="text-xs font-semibold text-slate-400">27 ítems</span>
+          <span id="resultsCounter" class="text-xs font-semibold text-slate-400">31 ítems</span>
         </div>
       </div>
 
@@ -213,8 +225,8 @@
   <aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
     <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-          <i class="ph-bold ph-whatsapp-logo text-xl"></i>
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+          <i class="ph ph-shopping-bag text-xl"></i>
         </div>
         <div>
           <h2 class="text-base font-bold text-slate-900">Tu Pedido / Consulta</h2>
@@ -235,7 +247,7 @@
     <div class="p-5 border-t border-slate-200 bg-slate-50 space-y-3">
       <div class="space-y-1.5 text-sm">
         <div class="flex justify-between text-slate-600">
-          <span>Total rollos seleccionados:</span>
+          <span>Total unidades seleccionadas:</span>
           <span id="cartTotalUnits" class="font-bold text-slate-900">0 unid.</span>
         </div>
         <div class="flex justify-between text-base font-bold text-slate-900">
@@ -256,7 +268,7 @@
           type="tel"
           value="5492284574272"
           placeholder="Ej: 5492284574272"
-          class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-emerald-500"
+          class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-slate-900"
         />
       </div>
 
@@ -270,7 +282,7 @@
         <button
           id="sendWhatsAppBtn"
           onclick="sendOrderWhatsApp()"
-          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:pointer-events-none text-white text-sm font-bold shadow-sm transition cursor-pointer"
+          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none text-white text-sm font-bold shadow-sm transition cursor-pointer"
         >
           <i class="ph-bold ph-whatsapp-logo text-lg"></i>
           <span>Pedir por WhatsApp</span>
@@ -289,7 +301,7 @@
         <i class="ph-bold ph-warning text-2xl"></i>
       </div>
       <h3 class="text-base font-bold text-slate-900">¿Restaurar inventario inicial?</h3>
-      <p class="text-sm text-slate-600 mt-1">Se volverán a cargar los 54 rollos, precios originales y se quitarán las fotos personalizadas guardadas.</p>
+      <p class="text-sm text-slate-600 mt-1">Se volverán a cargar los valores y precios originales y se quitarán las fotos personalizadas guardadas.</p>
       <div class="mt-5 flex justify-end gap-2">
         <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
           Cancelar
@@ -316,7 +328,7 @@
 
   <script>
     // =========================================================================
-    // 1. DATOS EXACTOS DEL INVENTARIO INICIAL (27 ítems / 54 rollos)
+    // 1. DATOS EXACTOS DEL INVENTARIO INICIAL (31 ítems)
     // =========================================================================
     const INITIAL_FILAMENTS = [
       // Plast.ar
@@ -353,732 +365,4 @@
       { id: 'gst-silk-lite-yellow', brand: 'GST', line: 'PLA Silk Lite', category: 'PLA Silk / High Speed', colorName: 'Yellow', stock: 2, priceCash: 24000, hex: '#facc15', hexDark: '#ca8a04', finish: 'silk' },
       { id: 'gst-silk-cosmos-gold', brand: 'GST', line: 'PLA+ Silk Cosmos', category: 'PLA Silk / High Speed', colorName: 'Gold', stock: 3, priceCash: 26000, hex: '#eab308', hexDark: '#a16207', finish: 'silk' },
       { id: 'gst-mate-chocolate', brand: 'GST', line: 'PLA Mate Black Edition', category: 'PLA Mate', colorName: 'Chocolate Matte', stock: 2, priceCash: 23000, hex: '#6f4e37', hexDark: '#3e2723', finish: 'matte' },
-      { id: 'gst-mate-green', brand: 'GST', line: 'PLA Mate Black Edition', category: 'PLA Mate', colorName: 'Green Matte', stock: 4, priceCash: 23000, hex: '#3f6212', hexDark: '#1a2e05', finish: 'matte' },
-
-      // Freemover
-      { id: 'freemover-hs-silk-yellow', brand: 'Freemover', line: 'PLA+ High Speed Silk', category: 'PLA Silk / High Speed', colorName: 'Yellow', stock: 1, priceCash: 25500, hex: '#fde047', hexDark: '#eab308', finish: 'silk' },
-
-      // Insumos y Accesorios
-      { id: 'insumo-argollas-cadenita-x50', brand: 'IMPRESS3D', line: 'Insumos', category: 'Insumos', colorName: 'Argollas reforzadas con cadenita x50 u.', subtitle: 'Pack x 50 unidades · Herrajes', stock: 15, priceCash: 7500, hex: '#94a3b8', hexDark: '#475569', finish: 'standard', isAccessory: true },
-      { id: 'insumo-vaso-chop-aluminio-500ml', brand: 'IMPRESS3D', line: 'Insumos', category: 'Insumos', colorName: 'Vaso aluminio chop 500 ml', subtitle: 'Inserto de aluminio · 500 ml', stock: 5, priceCash: 4800, hex: '#cbd5e1', hexDark: '#64748b', finish: 'silk', isAccessory: true },
-      { id: 'insumo-vaso-chop-aluminio-1l', brand: 'IMPRESS3D', line: 'Insumos', category: 'Insumos', colorName: 'Vaso aluminio chop 1 L', subtitle: 'Inserto de aluminio · 1000 ml', stock: 5, priceCash: 5800, hex: '#cbd5e1', hexDark: '#64748b', finish: 'silk', isAccessory: true },
-      { id: 'insumo-cianocrilato-20g', brand: 'IMPRESS3D', line: 'Insumos', category: 'Insumos', colorName: 'Cianocrilato 20 g', subtitle: 'Adhesivo instantáneo · 20 gramos', stock: 5, priceCash: 8000, hex: '#06b6d4', hexDark: '#0e7490', finish: 'standard', isAccessory: true }
-    ];
-
-    const STORAGE_KEY = 'impress3d_catalog_v1';
-    const CARD_SURCHARGE = 1.12; // +12% tarjeta / link de pago
-
-    // Estado de la aplicación
-    let filaments = [];
-    let currentMode = 'client'; // 'client' | 'admin'
-    let selectedBrand = 'Todas';
-    let selectedFinish = 'Todos';
-    let cart = {}; // { [id]: quantity }
-    let uploadingItemId = null;
-
-    // =========================================================================
-    // 2. INICIALIZACIÓN Y PERSISTENCIA
-    // =========================================================================
-    function loadInventory() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          filaments = JSON.parse(saved);
-        } else {
-          filaments = JSON.parse(JSON.stringify(INITIAL_FILAMENTS));
-          saveInventory();
-        }
-      } catch (e) {
-        filaments = JSON.parse(JSON.stringify(INITIAL_FILAMENTS));
-      }
-    }
-
-    function saveInventory() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(filaments));
-      } catch (e) {
-        showToast('No se pudo guardar localmente (memoria llena por imágenes).', 'warning');
-      }
-    }
-
-    // =========================================================================
-    // 3. GENERADOR DE ILUSTRACIÓN REALISTA DE BOBINA DE FILAMENTO (SVG)
-    // =========================================================================
-    function createSpoolSVG(item) {
-      const uid = item.id.replace(/[^a-zA-Z0-9]/g, '');
-      const isSilk = item.finish === 'silk';
-      const isMatte = item.finish === 'matte';
-      const isLightColor = ['#f8fafc', '#efe6d5', '#e2e8f0', '#fde047', '#facc15', '#f3c6a5'].includes(item.hex.toLowerCase());
-
-      // Líneas de espiras enrolladas
-      let strands = '';
-      for (let x = 76; x <= 144; x += 4.2) {
-        strands += `<line x1="${x}" y1="36" x2="${x}" y2="144" stroke="${item.hexDark}" stroke-opacity="${isMatte ? '0.28' : '0.35'}" stroke-width="1.3" />`;
-      }
-
-      // Reflejo especular según acabado
-      let highlightOverlay = '';
-      if (isSilk) {
-        highlightOverlay = `
-          <rect x="74" y="34" width="72" height="112" rx="4" fill="url(#silkGrad-${uid})" />
-          <ellipse cx="110" cy="64" rx="34" ry="8" fill="#ffffff" fill-opacity="0.45" />
-          <ellipse cx="110" cy="116" rx="34" ry="5" fill="#ffffff" fill-opacity="0.22" />
-        `;
-      } else if (isMatte) {
-        highlightOverlay = `
-          <rect x="74" y="34" width="72" height="112" rx="4" fill="url(#matteGrad-${uid})" />
-        `;
-      } else {
-        highlightOverlay = `
-          <rect x="74" y="34" width="72" height="112" rx="4" fill="url(#stdGrad-${uid})" />
-          <ellipse cx="110" cy="62" rx="32" ry="6" fill="#ffffff" fill-opacity="${isLightColor ? '0.35' : '0.22'}" />
-        `;
-      }
-
-      return `
-        <svg viewBox="0 0 220 180" class="w-full h-full drop-shadow-md select-none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <!-- Sombra base -->
-            <radialGradient id="shadow-${uid}" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#0f172a" stop-opacity="0.22" />
-              <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
-            </radialGradient>
-
-            <!-- Degradado del filamento -->
-            <linearGradient id="filBase-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="${item.hexDark}" />
-              <stop offset="28%" stop-color="${item.hex}" />
-              <stop offset="55%" stop-color="${item.hex}" />
-              <stop offset="100%" stop-color="${item.hexDark}" />
-            </linearGradient>
-
-            <!-- Acabado Silk metálico -->
-            <linearGradient id="silkGrad-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#000000" stop-opacity="0.25" />
-              <stop offset="24%" stop-color="#ffffff" stop-opacity="0.55" />
-              <stop offset="36%" stop-color="#ffffff" stop-opacity="0.05" />
-              <stop offset="68%" stop-color="#ffffff" stop-opacity="0.30" />
-              <stop offset="100%" stop-color="#000000" stop-opacity="0.35" />
-            </linearGradient>
-
-            <!-- Acabado Mate suave -->
-            <linearGradient id="matteGrad-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#000000" stop-opacity="0.18" />
-              <stop offset="40%" stop-color="#ffffff" stop-opacity="0.06" />
-              <stop offset="100%" stop-color="#000000" stop-opacity="0.24" />
-            </linearGradient>
-
-            <!-- Acabado PLA estándar -->
-            <linearGradient id="stdGrad-${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#000000" stop-opacity="0.2" />
-              <stop offset="28%" stop-color="#ffffff" stop-opacity="0.25" />
-              <stop offset="60%" stop-color="#ffffff" stop-opacity="0.0" />
-              <stop offset="100%" stop-color="#000000" stop-opacity="0.28" />
-            </linearGradient>
-
-            <!-- Disco lateral carrete -->
-            <linearGradient id="flange-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#334155" />
-              <stop offset="50%" stop-color="#1e293b" />
-              <stop offset="100%" stop-color="#0f172a" />
-            </linearGradient>
-          </defs>
-
-          <!-- Sombra en el piso -->
-          <ellipse cx="110" cy="162" rx="68" ry="10" fill="url(#shadow-${uid})" />
-
-          <!-- Tapa trasera del carrete -->
-          <ellipse cx="136" cy="90" rx="26" ry="68" fill="#0f172a" />
-
-          <!-- Núcleo de filamento enrollado -->
-          <rect x="74" y="34" width="72" height="112" rx="4" fill="url(#filBase-${uid})" />
-          ${strands}
-          ${highlightOverlay}
-
-          <!-- Hilo de filamento suelto decorativo -->
-          <path d="M 128 144 Q 145 156 172 148" fill="none" stroke="${item.hex}" stroke-width="2.6" stroke-linecap="round" />
-          <path d="M 128 144 Q 145 156 172 148" fill="none" stroke="${item.hexDark}" stroke-width="0.8" stroke-opacity="0.5" stroke-linecap="round" />
-
-          <!-- Tapa delantera del carrete (perspectiva 3/4) -->
-          <ellipse cx="76" cy="90" rx="27" ry="69" fill="url(#flange-${uid})" stroke="#475569" stroke-width="1.2" />
-          <ellipse cx="74" cy="90" rx="24" ry="64" fill="none" stroke="#64748b" stroke-width="0.6" stroke-opacity="0.4" />
-
-          <!-- Orificios de inspección del carrete -->
-          <ellipse cx="74" cy="54" rx="5.5" ry="11" fill="#f8fafc" fill-opacity="0.85" />
-          <ellipse cx="74" cy="126" rx="5.5" ry="11" fill="#f8fafc" fill-opacity="0.85" />
-          <ellipse cx="59" cy="90" rx="4" ry="9" fill="#f8fafc" fill-opacity="0.7" />
-
-          <!-- Eje central -->
-          <ellipse cx="75" cy="90" rx="9" ry="21" fill="#090d16" stroke="#475569" stroke-width="1.2" />
-          <ellipse cx="77" cy="90" rx="6" ry="15" fill="#cbd5e1" />
-
-          <!-- Etiqueta circular pequeña en el carrete -->
-          <ellipse cx="89" cy="90" rx="4.5" ry="12" fill="${item.hex}" stroke="#ffffff" stroke-width="0.8" />
-        </svg>
-      `;
-    }
-
-    // =========================================================================
-    // 4. FORMATEO Y HELPERS
-    // =========================================================================
-    function formatARS(amount) {
-      return '$' + Math.round(amount).toLocaleString('es-AR');
-    }
-
-    function getCardPrice(cashPrice) {
-      // Redondeo limpio a centenas
-      return Math.round((cashPrice * CARD_SURCHARGE) / 100) * 100;
-    }
-
-    function getStockBadgeHTML(stock) {
-      if (stock <= 0) {
-        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Sin stock
-                </span>`;
-      }
-      if (stock === 1) {
-        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Última unidad
-                </span>`;
-      }
-      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> En stock (${stock} unid.)
-              </span>`;
-    }
-
-    function getFinishTagHTML(item) {
-      if (item.finish === 'silk') {
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200/80">
-                  <i class="ph-fill ph-sparkle text-cyan-500"></i> ${item.line}
-                </span>`;
-      }
-      if (item.finish === 'matte') {
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                  <i class="ph-fill ph-circle-half text-slate-500"></i> ${item.line}
-                </span>`;
-      }
-      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">
-                ${item.line}
-              </span>`;
-    }
-
-    // =========================================================================
-    // 5. RENDERIZADO DE LA GRILLA DE CATÁLOGO
-    // =========================================================================
-    function renderCatalog() {
-      const grid = document.getElementById('catalogGrid');
-      const emptyState = document.getElementById('emptyState');
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      const onlyInStock = document.getElementById('onlyInStockCheck').checked;
-
-      // Actualizar contador total de rollos arriba
-      const totalRolls = filaments.reduce((acc, f) => acc + f.stock, 0);
-    
-      const filtered = filaments.filter(item => {
-        const matchesBrand = selectedBrand === 'Todas' || item.brand === selectedBrand;
-        const matchesFinish = selectedFinish === 'Todos' || item.category === selectedFinish;
-        const matchesStock = !onlyInStock || item.stock > 0;
-        const matchesQuery =
-          !query ||
-          item.colorName.toLowerCase().includes(query) ||
-          item.brand.toLowerCase().includes(query) ||
-          item.line.toLowerCase().includes(query);
-        return matchesBrand && matchesFinish && matchesStock && matchesQuery;
-      });
-
-      document.getElementById('resultsCounter').textContent = `${filtered.length} ${filtered.length === 1 ? 'ítem' : 'ítems'}`;
-
-      if (filtered.length === 0) {
-        grid.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-
-      grid.innerHTML = filtered.map(item => {
-        const cardPrice = getCardPrice(item.priceCash);
-        const inCartQty = cart[item.id] || 0;
-        const outOfStock = item.stock <= 0;
-
-        // Visual de imagen: foto subida por admin, sino busca en img/<id>.jpeg, sino muestra la bobina SVG
-        const visualContent = item.customPhoto
-          ? `<img src="${item.customPhoto}" alt="${item.brand} ${item.colorName}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`
-          : `<img
-               src="img/${item.id}.jpeg"
-               alt="${item.brand} ${item.colorName}"
-               class="w-full h-full object-cover"
-               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-             />
-             <div class="hidden w-44 h-36 items-center justify-center transition-transform duration-300 group-hover:scale-105">
-               ${createSpoolSVG(item)}
-             </div>`;
-
-        // Controles inferiores según Modo Cliente o Modo Admin
-        let footerControls = '';
-        if (currentMode === 'client') {
-          if (outOfStock) {
-            footerControls = `
-              <button disabled class="w-full py-2.5 px-4 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold cursor-not-allowed flex items-center justify-center gap-1.5">
-                <i class="ph-bold ph-prohibit"></i>
-                <span>Sin stock temporalmente</span>
-              </button>
-            `;
-          } else if (inCartQty > 0) {
-            footerControls = `
-              <div class="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl p-1">
-                <button onclick="updateCart('${item.id}', -1)" class="w-9 h-9 rounded-lg bg-white text-emerald-700 hover:bg-emerald-100 font-bold flex items-center justify-center shadow-2xs cursor-pointer">
-                  <i class="ph-bold ph-minus"></i>
-                </button>
-                <span class="text-xs font-bold text-emerald-900">${inCartQty} en el pedido</span>
-                <button onclick="updateCart('${item.id}', 1)" ${inCartQty >= item.stock ? 'disabled' : ''} class="w-9 h-9 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 font-bold flex items-center justify-center shadow-2xs cursor-pointer">
-                  <i class="ph-bold ph-plus"></i>
-                </button>
-              </div>
-            `;
-          } else {
-            footerControls = `
-              <button onclick="updateCart('${item.id}', 1)" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-cyan-600 text-white text-xs font-bold transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer">
-                <i class="ph-bold ph-plus-circle text-base"></i>
-                <span>Agregar al pedido</span>
-              </button>
-            `;
-          }
-        } else {
-          // Modo Admin / Stock
-          footerControls = `
-            <div class="space-y-2.5 pt-2 border-t border-slate-100">
-              <!-- Control de Stock + / - -->
-              <div class="flex items-center justify-between bg-slate-50 rounded-xl p-1.5 border border-slate-200/80">
-                <span class="text-xs font-semibold text-slate-600 pl-2">Stock:</span>
-                <div class="flex items-center gap-2">
-                  <button onclick="changeStock('${item.id}', -1)" ${item.stock <= 0 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 font-bold flex items-center justify-center transition cursor-pointer">
-                    <i class="ph-bold ph-minus"></i>
-                  </button>
-                  <span class="w-8 text-center text-sm font-extrabold text-slate-900">${item.stock}</span>
-                  <button onclick="changeStock('${item.id}', 1)" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 hover:text-emerald-600 font-bold flex items-center justify-center transition cursor-pointer">
-                    <i class="ph-bold ph-plus"></i>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Editar precio efectivo + Subir foto -->
-              <div class="flex items-center gap-1.5">
-                <div class="relative flex-1">
-                  <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">$</span>
-                  <input
-                    type="number"
-                    step="500"
-                    value="${item.priceCash}"
-                    onchange="updatePrice('${item.id}', this.value)"
-                    class="w-full pl-6 pr-2 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-cyan-500"
-                    title="Precio Efectivo/Transferencia"
-                  />
-                </div>
-                <button
-                  onclick="triggerPhotoUpload('${item.id}')"
-                  class="px-2.5 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 text-xs font-semibold flex items-center gap-1 transition cursor-pointer shrink-0"
-                  title="Subir foto real del rollo"
-                >
-                  <i class="ph-bold ph-camera"></i>
-                  <span>Foto</span>
-                </button>
-                ${item.customPhoto ? `
-                  <button
-                    onclick="removeCustomPhoto('${item.id}')"
-                    class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs transition cursor-pointer shrink-0"
-                    title="Volver a ilustración de bobina"
-                  >
-                    <i class="ph-bold ph-trash"></i>
-                  </button>
-                ` : ''}
-              </div>
-            </div>
-          `;
-        }
-
-        return `
-          <article class="group bg-white rounded-2xl border ${outOfStock ? 'border-slate-200/70 opacity-85' : 'border-slate-200/90 hover:border-cyan-300 hover:shadow-lg hover:shadow-cyan-900/5'} transition-all duration-200 flex flex-col overflow-hidden">
-            <!-- Cabecera visual con bobina o foto -->
-            <div class="relative h-44 bg-gradient-to-b from-slate-100/80 to-white flex items-center justify-center overflow-hidden border-b border-slate-100">
-              <!-- Badge de marca arriba izquierda -->
-              <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-lg bg-white/95 backdrop-blur-xs border border-slate-200/80 text-xs font-extrabold tracking-tight text-slate-800 shadow-2xs">
-                ${item.brand}
-              </span>
-
-              <!-- Muestra circular de color arriba derecha -->
-              <span
-                class="absolute top-3 right-3 z-10 w-6 h-6 rounded-full border-2 border-white shadow-sm"
-                style="background-color: ${item.hex};"
-                title="Tono: ${item.colorName}"
-              ></span>
-
-              ${visualContent}
-            </div>
-
-            <!-- Cuerpo de información -->
-            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-1.5">
-                  ${getFinishTagHTML(item)}
-                  ${getStockBadgeHTML(item.stock)}
-                </div>
-
-                <h2 class="text-base font-extrabold text-slate-900 leading-snug">
-                  ${item.colorName}
-                </h2>
-                <p class="text-xs text-slate-400 font-medium mt-0.5">${item.subtitle || 'Bobina 1 kg · 1.75 mm'}</p>
-              </div>
-
-              <!-- Precios -->
-              <div class="pt-2 border-t border-slate-100">
-                <div class="flex items-baseline justify-between">
-                  <span class="text-xs font-medium text-slate-500">Efectivo / Transf.</span>
-                  <span class="text-xl font-extrabold text-slate-900">${formatARS(item.priceCash)}</span>
-                </div>
-                <div class="flex items-baseline justify-between mt-0.5">
-                  <span class="text-[11px] text-slate-400">Tarjeta / Link (+12%)</span>
-                  <span class="text-xs font-semibold text-slate-500">${formatARS(cardPrice)}</span>
-                </div>
-              </div>
-
-              <!-- Acciones -->
-              <div>
-                ${footerControls}
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 6. FILTROS Y BÚSQUEDA
-    // =========================================================================
-    function applyFilters() {
-      const input = document.getElementById('searchInput');
-      const clearBtn = document.getElementById('clearSearchBtn');
-      if (input.value.trim().length > 0) {
-        clearBtn.classList.remove('hidden');
-      } else {
-        clearBtn.classList.add('hidden');
-      }
-      renderCatalog();
-    }
-
-    function clearSearch() {
-      document.getElementById('searchInput').value = '';
-      applyFilters();
-    }
-
-    function setBrandFilter(brand) {
-      selectedBrand = brand;
-      document.querySelectorAll('.brand-pill').forEach(btn => {
-        if (btn.dataset.brand === brand) {
-          btn.className = 'brand-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm shrink-0 transition cursor-pointer';
-        } else {
-          btn.className = 'brand-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 shrink-0 transition cursor-pointer';
-        }
-      });
-      renderCatalog();
-    }
-
-    function setFinishFilter(finish) {
-      selectedFinish = finish;
-      document.querySelectorAll('.finish-pill').forEach(btn => {
-        if (btn.dataset.finish === finish) {
-          btn.className = 'finish-pill px-3 py-2 rounded-xl text-xs font-semibold bg-cyan-600 text-white shadow-sm transition cursor-pointer';
-        } else {
-          btn.className = 'finish-pill px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition cursor-pointer';
-        }
-      });
-      renderCatalog();
-    }
-
-    function resetAllFilters() {
-      document.getElementById('searchInput').value = '';
-      document.getElementById('onlyInStockCheck').checked = false;
-      setBrandFilter('Todas');
-      setFinishFilter('Todos');
-    }
-
-    // =========================================================================
-    // 7. MODO CLIENTE vs MODO ADMIN
-    // =========================================================================
-    function setMode(mode) {
-      currentMode = mode;
-      const btnClient = document.getElementById('btnModeClient');
-      const btnAdmin = document.getElementById('btnModeAdmin');
-      const banner = document.getElementById('adminBanner');
-
-      if (mode === 'client') {
-        btnClient.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-cyan-700 shadow-sm';
-        btnAdmin.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
-        banner.classList.add('hidden');
-      } else {
-        btnAdmin.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-amber-500 text-white shadow-sm';
-        btnClient.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
-        banner.classList.remove('hidden');
-      }
-      renderCatalog();
-    }
-
-    // =========================================================================
-    // 8. ACCIONES DE ADMINISTRACIÓN (STOCK, PRECIOS, FOTOS)
-    // =========================================================================
-    function changeStock(id, delta) {
-      const item = filaments.find(f => f.id === id);
-      if (!item) return;
-      item.stock = Math.max(0, item.stock + delta);
-
-      // Ajustar carrito si el stock bajó por debajo de lo seleccionado
-      if (cart[id] && cart[id] > item.stock) {
-        if (item.stock === 0) delete cart[id];
-        else cart[id] = item.stock;
-        updateCartUI();
-      }
-
-      saveInventory();
-      renderCatalog();
-      showToast(`Stock de ${item.brand} ${item.colorName}: ${item.stock} unid.`);
-    }
-
-    function updatePrice(id, newVal) {
-      const parsed = parseInt(newVal, 10);
-      if (isNaN(parsed) || parsed < 0) return;
-      const item = filaments.find(f => f.id === id);
-      if (!item) return;
-      item.priceCash = parsed;
-      saveInventory();
-      renderCatalog();
-      updateCartUI();
-      showToast(`Precio actualizado a ${formatARS(parsed)}`);
-    }
-
-    function triggerPhotoUpload(id) {
-      uploadingItemId = id;
-      const input = document.getElementById('photoUploadInput');
-      input.value = '';
-      input.click();
-    }
-
-    function handlePhotoSelected(event) {
-      const file = event.target.files[0];
-      if (!file || !uploadingItemId) return;
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        // Redimensionar imagen en canvas para no saturar localStorage
-        const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement('canvas');
-          const maxW = 480;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-
-          const item = filaments.find(f => f.id === uploadingItemId);
-          if (item) {
-            item.customPhoto = compressedDataUrl;
-            saveInventory();
-            renderCatalog();
-            showToast(`Foto cargada para ${item.brand} ${item.colorName}`);
-          }
-          uploadingItemId = null;
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function removeCustomPhoto(id) {
-      const item = filaments.find(f => f.id === id);
-      if (!item) return;
-      delete item.customPhoto;
-      saveInventory();
-      renderCatalog();
-      showToast('Se restauró la vista de bobina ilustrada');
-    }
-
-    function confirmResetInventory() {
-      document.getElementById('resetModal').classList.remove('hidden');
-    }
-
-    function closeResetModal() {
-      document.getElementById('resetModal').classList.add('hidden');
-    }
-
-    function executeResetInventory() {
-      filaments = JSON.parse(JSON.stringify(INITIAL_FILAMENTS));
-      cart = {};
-      saveInventory();
-      updateCartUI();
-      renderCatalog();
-      closeResetModal();
-      showToast('Inventario restaurado a los valores originales');
-    }
-
-    // =========================================================================
-    // 9. CARRITO RÁPIDO Y PEDIDO POR WHATSAPP
-    // =========================================================================
-    function updateCart(id, delta) {
-      const item = filaments.find(f => f.id === id);
-      if (!item) return;
-
-      const currentQty = cart[id] || 0;
-      const nextQty = currentQty + delta;
-
-      if (nextQty <= 0) {
-        delete cart[id];
-      } else if (nextQty <= item.stock) {
-        cart[id] = nextQty;
-      }
-
-      updateCartUI();
-      renderCatalog();
-    }
-
-    function clearCart() {
-      cart = {};
-      updateCartUI();
-      renderCatalog();
-    }
-
-    function toggleCartDrawer() {
-      const drawer = document.getElementById('cartDrawer');
-      const overlay = document.getElementById('cartOverlay');
-      const isClosed = drawer.classList.contains('translate-x-full');
-
-      if (isClosed) {
-        overlay.classList.remove('hidden');
-        drawer.classList.remove('translate-x-full');
-      } else {
-        overlay.classList.add('hidden');
-        drawer.classList.add('translate-x-full');
-      }
-    }
-
-    function updateCartUI() {
-      const entries = Object.entries(cart);
-      const totalUnits = entries.reduce((sum, [, qty]) => sum + qty, 0);
-
-      document.getElementById('desktopCartCount').textContent = totalUnits;
-      document.getElementById('mobileCartCount').textContent = totalUnits;
-      document.getElementById('cartTotalUnits').textContent = `${totalUnits} ${totalUnits === 1 ? 'rollo' : 'rollos'}`;
-      
-      const container = document.getElementById('cartItemsContainer');
-      const sendBtn = document.getElementById('sendWhatsAppBtn');
-
-      if (entries.length === 0) {
-        container.innerHTML = `
-          <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400">
-            <i class="ph ph-shopping-bag-open text-4xl mb-2"></i>
-            <p class="text-sm font-semibold text-slate-600">Todavía no agregaste filamentos</p>
-            <p class="text-xs mt-1 max-w-xs">Tocá "Agregar al pedido" en los colores que quieras consultar o reservar.</p>
-          </div>
-        `;
-        document.getElementById('cartTotalCash').textContent = '$0';
-        document.getElementById('cartTotalCard').textContent = '$0';
-        sendBtn.disabled = true;
-        return;
-      }
-
-      sendBtn.disabled = false;
-      let totalCash = 0;
-      let totalCard = 0;
-
-      container.innerHTML = entries.map(([id, qty]) => {
-        const item = filaments.find(f => f.id === id);
-        if (!item) return '';
-        const subCash = item.priceCash * qty;
-        const subCard = getCardPrice(item.priceCash) * qty;
-        totalCash += subCash;
-        totalCard += subCard;
-
-        return `
-          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-5 h-5 rounded-full border border-slate-300 shrink-0" style="background-color: ${item.hex};"></span>
-              <div class="min-w-0">
-                <p class="text-xs font-extrabold text-slate-900 truncate">${item.brand} · ${item.colorName}</p>
-                <p class="text-[11px] text-slate-500">${item.line} · ${formatARS(item.priceCash)} c/u</p>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="updateCart('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center text-xs font-bold cursor-pointer">
-                <i class="ph-bold ph-minus"></i>
-              </button>
-              <span class="w-6 text-center text-xs font-extrabold text-slate-900">${qty}</span>
-              <button onclick="updateCart('${item.id}', 1)" ${qty >= item.stock ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 flex items-center justify-center text-xs font-bold cursor-pointer">
-                <i class="ph-bold ph-plus"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('cartTotalCash').textContent = formatARS(totalCash);
-      document.getElementById('cartTotalCard').textContent = formatARS(totalCard);
-    }
-
-    function sendOrderWhatsApp() {
-      const entries = Object.entries(cart);
-      if (entries.length === 0) return;
-
-      const phone = document.getElementById('whatsappPhoneInput').value.replace(/\D/g, '') || '5492284574272';
-      let totalCash = 0;
-      let lines = [
-        'Hola *IMPRESS3D*! 👋 Te paso mi consulta/pedido de filamentos de 1 kg:',
-        ''
-      ];
-
-      entries.forEach(([id, qty]) => {
-        const item = filaments.find(f => f.id === id);
-        if (!item) return;
-        const sub = item.priceCash * qty;
-        totalCash += sub;
-        lines.push(`• *${qty}x* ${item.brand} ${item.line} - *${item.colorName}* (${formatARS(sub)})`);
-      });
-
-      lines.push('');
-      lines.push(`*Total estimado (Efectivo/Transf.): ${formatARS(totalCash)}*`);
-      lines.push('¿Me confirmás disponibilidad para retirar/coordinar? ¡Gracias!');
-
-      const url = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
-      window.open(url, '_blank', 'noopener');
-    }
-
-    // =========================================================================
-    // 10. NOTIFICACIONES TOAST
-    // =========================================================================
-    function showToast(message) {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      el.className = 'px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2 transition-all duration-300';
-      el.innerHTML = `<i class="ph-fill ph-check-circle text-cyan-400 text-base"></i><span>${message}</span>`;
-      container.appendChild(el);
-
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(8px)';
-        setTimeout(() => el.remove(), 300);
-      }, 2200);
-    }
-
-// Arranque
-    loadInventory();
-    updateCartUI();
-
-    // Si entrás con ?admin=1 al final de la URL, muestra el switch de Admin
-    if (new URLSearchParams(window.location.search).get('admin') === '1') {
-      document.getElementById('modeSwitchContainer')?.classList.remove('hidden');
-    }
-
-    renderCatalog();
-</script>
-</body>
-</html>
+      { id: 'gst-mate-green', brand: 'GST', line
